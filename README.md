@@ -1,5 +1,7 @@
 # MiniAMM
 
+![tests](https://github.com/<your-username>/mini-amm/actions/workflows/test.yml/badge.svg)
+
 A minimal constant-product automated market maker (the Uniswap V2 idea) for **one token pair**, written in Solidity
 and tested with Foundry: unit tests, fuzz tests, stateful invariant tests and a re-entrancy attack.
 
@@ -13,12 +15,17 @@ test/MiniAMM.t.sol              unit + fuzz tests (32)
 test/MiniAMM.invariant.t.sol    stateful invariant tests (5)
 test/mocks/Mocks.sol            mock ERC-20, ERC-777-style callback token, re-entrancy attacker
 script/price_impact.py          reproduces the price-impact chart below
+lib/                            forge-std v1.9.7, OpenZeppelin Contracts v5.4.0 (git submodules)
+.github/workflows/test.yml      CI: fmt check, build, tests on every push
 ```
 
 ## Quick start
 
+Requires [Foundry](https://book.getfoundry.sh/getting-started/installation).
+
 ```bash
-forge install foundry-rs/forge-std OpenZeppelin/openzeppelin-contracts@v5.4.0
+git clone --recurse-submodules https://github.com/<your-username>/mini-amm.git
+cd mini-amm
 forge build
 forge test            # 37 tests: unit, fuzz (1000 runs each), invariant (256 runs x 50 calls)
 forge test -vvv --mt test_reentrancy   # just the attack tests
