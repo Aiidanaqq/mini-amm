@@ -1,6 +1,6 @@
 # MiniAMM
 
-![tests](https://github.com/<your-username>/mini-amm/actions/workflows/test.yml/badge.svg)
+![tests](https://github.com/Aiidanaqq/mini-amm/actions/workflows/test.yml/badge.svg)
 
 A minimal constant-product automated market maker (the Uniswap V2 idea) for **one token pair**, written in Solidity
 and tested with Foundry: unit tests, fuzz tests, stateful invariant tests and a re-entrancy attack.
@@ -24,7 +24,7 @@ lib/                            forge-std v1.9.7, OpenZeppelin Contracts v5.4.0 
 Requires [Foundry](https://book.getfoundry.sh/getting-started/installation).
 
 ```bash
-git clone --recurse-submodules https://github.com/<your-username>/mini-amm.git
+git clone --recurse-submodules https://github.com/Aiidanaqq/mini-amm.git
 cd mini-amm
 forge build
 forge test            # 37 tests: unit, fuzz (1000 runs each), invariant (256 runs x 50 calls)
