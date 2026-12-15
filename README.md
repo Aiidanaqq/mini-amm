@@ -15,6 +15,8 @@ test/MiniAMM.t.sol              unit + fuzz tests (32)
 test/MiniAMM.invariant.t.sol    stateful invariant tests (5)
 test/mocks/Mocks.sol            mock ERC-20, ERC-777-style callback token, re-entrancy attacker
 script/price_impact.py          reproduces the price-impact chart below
+script/Deploy.s.sol             deploys test tokens + pool to a local Anvil chain for the web UI
+frontend/                       web UI: wallet, reserves, swap, add/remove liquidity (plain JS + ethers v6)
 lib/                            forge-std v1.9.7, OpenZeppelin Contracts v5.4.0 (git submodules)
 .github/workflows/test.yml      CI: fmt check, build, tests on every push
 ```
@@ -42,6 +44,39 @@ forge test -vvv --mt test_reentrancy   # just the attack tests
 | `getAmountOut(amountIn, reserveIn, reserveOut)` | Output of an exact-input swap |
 | `getAmountIn(amountOut, reserveIn, reserveOut)` | Input needed for an exact output (rounded up) |
 | `sync()` / `skim(to)` | Absorb or withdraw tokens that were sent to the pool directly |
+
+## Web UI
+
+![MiniAMM web UI](docs/frontend.png)
+
+A small single-page app in `frontend/` (plain HTML/CSS/JS, [ethers v6](https://docs.ethers.org/v6/) vendored, no build
+step). It talks to the deployed pool directly:
+
+- connect **MetaMask** (adds/switches to the local Anvil network) or use one of Anvil's **test accounts** in one click
+- live reserves, spot price, `k`, your balances, LP shares and pool share (refreshes every block)
+- **swap** in both directions: quote from the contract's own `getAmountOut`, price impact, slippage tolerance →
+  `minAmountOut`, automatic `approve`
+- **add liquidity** (amount B is auto-filled at the pool ratio, shows what will actually be used and the expected shares)
+  and **remove liquidity** (25 / 50 / 75 / 100% buttons)
+- revert reasons from the contract are shown as-is (e.g. `slippage: amountOut`)
+- "Get 10,000 test tokens" faucet and a feed of recent `Swap` / `LiquidityAdded` / `LiquidityRemoved` events
+
+### Run it locally (3 terminals)
+
+```bash
+# 1. local blockchain
+anvil
+
+# 2. deploy two test tokens + the pool, seed 100,000 A / 400,000 B, write frontend/deployments.json
+forge script script/Deploy.s.sol --rpc-url http://127.0.0.1:8545 --broadcast
+
+# 3. serve the page
+cd frontend && python3 -m http.server 5173
+```
+
+Open http://127.0.0.1:5173 and click **Use test account** (no wallet needed) or **Connect MetaMask**. For MetaMask,
+import one of the Anvil private keys printed by `anvil` (they are public test keys, never use them on a real network).
+If you restart `anvil`, run the deploy script again: the chain starts empty.
 
 ## How it differs from Uniswap V2
 

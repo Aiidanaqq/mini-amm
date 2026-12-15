@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MiniAMM</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ctext y=%2713%27 font-size=%2714%27 fill=%27%234f8cff%27%3E%E2%97%88%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◈</span>
+      <span>MiniAMM</span>
+      <span class="badge" id="network">not connected</span>
+    </div>
+    <div class="wallet">
+      <select id="devAccount" title="Anvil test accounts">
+        <option value="0">Anvil #0</option>
+        <option value="1" selected>Anvil #1</option>
+        <option value="2">Anvil #2</option>
+      </select>
+      <button id="btnDev" class="ghost">Use test account</button>
+      <button id="btnMetaMask">Connect MetaMask</button>
+      <span class="address" id="address"></span>
+    </div>
+  </header>
+
+  <main>
+    <div id="banner" class="banner hidden"></div>
+
+    <section class="card pool">
+      <div class="card-head">
+        <h2>Pool</h2>
+        <button id="btnFaucet" class="ghost small" disabled>Get 10,000 test tokens</button>
+      </div>
+      <div class="stats">
+        <div><label>Reserve <span class="symA">A</span></label><b id="resA">–</b></div>
+        <div><label>Reserve <span class="symB">B</span></label><b id="resB">–</b></div>
+        <div><label>Price</label><b id="price">–</b><small id="priceInv"></small></div>
+        <div><label>k = reserveA × reserveB</label><b id="k">–</b></div>
+      </div>
+      <div class="stats mine">
+        <div><label>Your <span class="symA">A</span></label><b id="balA">–</b></div>
+        <div><label>Your <span class="symB">B</span></label><b id="balB">–</b></div>
+        <div><label>Your LP shares</label><b id="balLP">–</b></div>
+        <div><label>Your pool share</label><b id="share">–</b></div>
+      </div>
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <h2>Swap</h2>
+        <div class="field">
+          <div class="field-top"><span>You pay</span><a href="#" id="maxIn">Max</a></div>
+          <div class="input-row">
+            <input id="amountIn" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+            <span class="token" id="symIn">A</span>
+          </div>
+        </div>
+        <button id="flip" class="flip" title="Switch direction">⇅</button>
+        <div class="field">
+          <div class="field-top"><span>You receive (estimate)</span></div>
+          <div class="input-row">
+            <input id="amountOut" type="text" placeholder="0.0" readonly />
+            <span class="token" id="symOut">B</span>
+          </div>
+        </div>
+        <dl class="details">
+          <dt>Rate</dt><dd id="rate">–</dd>
+          <dt>Price impact (incl. 0.3% fee)</dt><dd id="impact">–</dd>
+          <dt>Slippage tolerance</dt>
+          <dd><input id="slippage" type="text" value="0.5" class="tiny" /> %</dd>
+          <dt>Minimum received</dt><dd id="minOut">–</dd>
+        </dl>
+        <button id="btnSwap" class="primary" disabled>Connect a wallet</button>
+      </section>
+
+      <section class="card">
+        <div class="tabs">
+          <button class="tab active" data-tab="add">Add liquidity</button>
+          <button class="tab" data-tab="remove">Remove</button>
+        </div>
+
+        <div id="tab-add">
+          <div class="field">
+            <div class="field-top"><span>Deposit</span></div>
+            <div class="input-row">
+              <input id="addA" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+              <span class="token symA">A</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-top"><span>Deposit (max)</span><small>auto-filled at pool ratio</small></div>
+            <div class="input-row">
+              <input id="addB" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+              <span class="token symB">B</span>
+            </div>
+          </div>
+          <dl class="details">
+            <dt>Will be used</dt><dd id="addUsed">–</dd>
+            <dt>LP shares (estimate)</dt><dd id="addShares">–</dd>
+          </dl>
+          <button id="btnAdd" class="primary" disabled>Connect a wallet</button>
+        </div>
+
+        <div id="tab-remove" class="hidden">
+          <div class="field">
+            <div class="field-top"><span>LP shares to burn</span><a href="#" id="maxLP">Max</a></div>
+            <div class="input-row">
+              <input id="removeShares" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" />
+              <span class="token">MLP</span>
+            </div>
+            <div class="pcts">
+              <button data-pct="25">25%</button><button data-pct="50">50%</button>
+              <button data-pct="75">75%</button><button data-pct="100">100%</button>
+            </div>
+          </div>
+          <dl class="details">
+            <dt>You receive</dt><dd id="removeOut">–</dd>
+          </dl>
+          <button id="btnRemove" class="primary" disabled>Connect a wallet</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Recent activity</h2>
+      <table class="activity">
+        <thead><tr><th>Block</th><th>Event</th><th>Details</th><th>Account</th></tr></thead>
+        <tbody id="activity"><tr><td colspan="4" class="muted">No events yet</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="vendor/ethers.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
